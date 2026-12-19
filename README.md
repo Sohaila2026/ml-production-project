@@ -26,7 +26,9 @@ The project uses the Breast Cancer Wisconsin dataset and a Logistic Regression c
 - Seaborn
 - Jupyter Notebook
 - uv
+- python-dotenv
 - Ruff
+- Black
 - pre-commit
 - Git
 
@@ -70,8 +72,8 @@ The application follows these steps:
 5. Train the Logistic Regression model.
 6. Evaluate model performance.
 7. Save the fitted pipeline using Joblib.
-8. Reload the saved model.
-9. Generate predictions using the reloaded model.
+8. Load the saved model.
+9. Generate predictions using the loaded model.
 
 ## Data Preprocessing
 
@@ -111,45 +113,79 @@ Install dependencies:
 uv sync
 ```
 
+Create your environment configuration file:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+The `.env` file contains application settings such as:
+
+- `MODEL_PATH`
+- `TEST_SIZE`
+- `RANDOM_STATE`
+- `ENVIRONMENT`
+- `LOG_LEVEL`
+
 ## Running the Application
 
 ### Training and Evaluation
 
-Run the complete workflow:
+Run the training workflow:
 
 ```bash
-uv run python run.py
+uv run python run.py train
 ```
 
-This command trains the model, evaluates it, saves the fitted pipeline, reloads it, and generates sample predictions.
+This command loads the dataset, splits the data, trains the model, evaluates its performance, and saves the fitted pipeline.
 
 ### Prediction Only
 
-After the model has been trained and saved, run:
+After training and saving the model, run:
 
 ```bash
-uv run python run.py --predict-only
+uv run python run.py predict
 ```
 
-This mode loads the saved model and generates predictions without retraining.
+This command loads the saved model and generates a prediction without retraining.
+
+If the model file does not exist, the application displays a clear error message instructing the user to train the model first.
+
+## Configuration Management
+
+Application settings are managed through environment variables using `python-dotenv`.
+
+The `Settings` dataclass provides typed and immutable configuration settings.
+
+The `.env.example` file provides a template for environment configuration.
 
 ## Code Quality
 
-The project uses Ruff for linting and formatting and pre-commit hooks to check code before commits.
+The project uses:
 
-Run linting:
+- Ruff for linting and formatting.
+- Black for code formatting.
+- pre-commit for automated code quality checks.
+
+Run Ruff linting:
 
 ```bash
 uv run ruff check .
 ```
 
-Run formatting:
+Run Ruff formatting:
 
 ```bash
 uv run ruff format .
 ```
 
-Run pre-commit:
+Run Black formatting:
+
+```bash
+uv run black .
+```
+
+Run pre-commit hooks:
 
 ```bash
 uv run pre-commit run --all-files

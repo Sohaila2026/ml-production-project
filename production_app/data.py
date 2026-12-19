@@ -4,7 +4,7 @@ import pandas as pd
 from sklearn.datasets import load_breast_cancer
 from sklearn.model_selection import train_test_split
 
-from production_app.config import RANDOM_STATE, TEST_SIZE
+from production_app.config import settings
 
 logger = logging.getLogger(__name__)
 
@@ -47,7 +47,7 @@ def split_data(
     return train_test_split(
         features,
         target,
-        test_size=TEST_SIZE,
-        random_state=RANDOM_STATE,
+        test_size=settings.test_size,
+        random_state=settings.random_state,
         stratify=target,
     )

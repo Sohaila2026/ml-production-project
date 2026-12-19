@@ -4,7 +4,7 @@ import pandas as pd
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 
-from production_app.config import RANDOM_STATE
+from production_app.config import settings
 from production_app.preprocessing import create_preprocessor
 
 logger = logging.getLogger(__name__)
@@ -19,7 +19,7 @@ def create_model_pipeline() -> Pipeline:
                 "classifier",
                 LogisticRegression(
                     max_iter=1000,
-                    random_state=RANDOM_STATE,
+                    random_state=settings.random_state,
                 ),
             ),
         ]

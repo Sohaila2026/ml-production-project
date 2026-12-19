@@ -6,3 +6,11 @@ repos:
       - id: ruff
         args: [--fix]
       - id: ruff-format
+
+  - repo: local
+    hooks:
+      - id: black
+        name: Black
+        entry: uv run black --check .
+        language: system
+        pass_filenames: false

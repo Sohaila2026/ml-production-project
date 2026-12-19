@@ -1,10 +1,12 @@
+"""Save, load, and predict using the trained model."""
+
 import logging
 
 import joblib
 import pandas as pd
 from sklearn.pipeline import Pipeline
 
-from production_app.config import MODEL_PATH
+from production_app.config import settings
 
 logger = logging.getLogger(__name__)
 
@@ -12,9 +14,10 @@ logger = logging.getLogger(__name__)
 def save_model(model: Pipeline) -> None:
     """Save the fitted model pipeline."""
     try:
-        MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
-        joblib.dump(model, MODEL_PATH)
-        logger.info("Model saved successfully to %s", MODEL_PATH)
+        settings.model_path.parent.mkdir(parents=True, exist_ok=True)
+        joblib.dump(model, settings.model_path)
+        logger.info("Model saved successfully to %s", settings.model_path)
+
     except OSError:
         logger.exception("Failed to save model")
         raise
@@ -23,28 +26,30 @@ def save_model(model: Pipeline) -> None:
 def load_model() -> Pipeline:
     """Load a previously saved model pipeline."""
     try:
-        if not MODEL_PATH.exists():
-            raise FileNotFoundError(f"Model file not found: {MODEL_PATH}")
+        if not settings.model_path.exists():
+            raise FileNotFoundError(
+                f"Model not found. Run 'train' first: {settings.model_path}"
+            )
 
-        model = joblib.load(MODEL_PATH)
-        logger.info("Model loaded successfully from %s", MODEL_PATH)
+        model = joblib.load(settings.model_path)
 
+        logger.info("Model loaded successfully from %s", settings.model_path)
         return model
 
-    except OSError, ValueError:
+    except OSError, ValueError, EOFError:
         logger.exception("Failed to load model")
         raise
 
 
-def predict(
-    model: Pipeline,
-    features: pd.DataFrame,
-) -> pd.Series:
-    """Generate predictions using the loaded model."""
-    logger.info("Generating predictions")
+def predict(model: Pipeline, features: pd.DataFrame) -> int:
+    """Generate a prediction for one sample."""
+    if len(features) != 1:
+        raise ValueError("Prediction requires exactly one sample.")
 
-    predictions = model.predict(features)
+    logger.info("Generating prediction")
 
-    logger.info("Predictions generated successfully")
+    prediction = int(model.predict(features)[0])
 
-    return pd.Series(predictions, index=features.index)
+    logger.info("Prediction generated successfully: %d", prediction)
+
+    return prediction
